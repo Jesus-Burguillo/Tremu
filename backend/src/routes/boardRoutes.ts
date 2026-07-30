@@ -12,9 +12,8 @@ const router = Router()
  * @swagger
  * /api/boards:
  *   post:
+ *     tags: [Boards]
  *     summary: Create a new board
- *     tags:
- *       - Boards
  *     security:
  *       - bearerAuth: []
  *     requestBody:
@@ -22,47 +21,14 @@ const router = Router()
  *       content:
  *         application/json:
  *           schema:
- *             type: object
- *             required:
- *               - title
- *             properties:
- *               title:
- *                 type: string
- *                 example: My Project Board
+ *             $ref: '#/components/schemas/CreateBoardBody'
  *     responses:
  *       201:
- *         description: Board created successfully
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 id:
- *                   type: integer
- *                 title:
- *                   type: string
- *                 owner:
- *                   type: object
- *                   properties:
- *                     id:
- *                       type: integer
- *                     role:
- *                       type: string
- *                 createdAt:
- *                   type: string
- *                   format: date-time
+ *         $ref: '#/components/responses/BoardCreated'
  *       400:
- *         description: Invalid title in request body
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 message:
- *                   type: string
- *                   example: Invalid title. It must be a string with at least 2 characters.
+ *         $ref: '#/components/responses/BadRequest'
  *       500:
- *         description: Server error while creating the board
+ *         $ref: '#/components/responses/InternalServerError'
  */
 router.post('/boards', authMidddleware, async (req: AuthRequest, res) => {
   try {
@@ -114,38 +80,15 @@ router.post('/boards', authMidddleware, async (req: AuthRequest, res) => {
  * @swagger
  * /api/boards:
  *   get:
- *     summary: Obtain a list of the boards where the user is a member
+ *     tags: [Boards]
+ *     summary: Get all boards where the authenticated user is a member
  *     security:
  *       - bearerAuth: []
- *     tags:
- *       - Boards
  *     responses:
  *       200:
- *         description: List of boards where the user is a member
- *         content:
- *           application/json:
- *             schema:
- *               oneOf:
- *                 - type: array
- *                   items:
- *                     type: object
- *                     properties:
- *                       id:
- *                         type: integer
- *                       title:
- *                         type: string
- *                       createdAt:
- *                         type: string
- *                         format: date-time
- *                       role:
- *                         type: string
- *                 - type: object
- *                   properties:
- *                     message:
- *                       type: string
- *                       example: You are not a member of any boards
+ *         $ref: '#/components/responses/BoardList'
  *       500:
- *         description: Server error
+ *         $ref: '#/components/responses/InternalServerError'
  */
 router.get('/boards', authMidddleware, async (req: AuthRequest, res) => {
   try {
@@ -190,80 +133,23 @@ router.get('/boards', authMidddleware, async (req: AuthRequest, res) => {
  * @swagger
  * /api/boards/{id}:
  *   get:
- *     summary: Get a specific board by ID (if the user is a member)
- *     tags:
- *       - Boards
+ *     tags: [Boards]
+ *     summary: Get a board by ID
  *     security:
  *       - bearerAuth: []
  *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         description: ID of the board
- *         schema:
- *           type: integer
+ *       - $ref: '#/components/parameters/BoardId'
  *     responses:
  *       200:
- *         description: Board found and returned successfully
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 id:
- *                   type: integer
- *                 title:
- *                   type: string
- *                 createdAt:
- *                   type: string
- *                   format: date-time
- *                 owner:
- *                   type: boolean
- *                 role:
- *                   type: string
- *                 members:
- *                   type: array
- *                   items:
- *                     type: object
- *                     properties:
- *                       id:
- *                         type: integer
- *                       name:
- *                         type: string
- *                       role:
- *                         type: string
+ *         $ref: '#/components/responses/BoardDetails'
  *       400:
- *         description: Missing or invalid board ID
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 message:
- *                   type: string
- *                   example: Invalid ID format, it must be a number
+ *         $ref: '#/components/responses/BadRequest'
  *       403:
- *         description: User is not a member of the board
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 message:
- *                   type: string
- *                   example: You are not a member of this board
+ *         $ref: '#/components/responses/Forbidden'
  *       404:
- *         description: Board not found
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 message:
- *                   type: string
- *                   example: Board not found
+ *         $ref: '#/components/responses/BoardNotFound'
  *       500:
- *         description: Server error while fetching the board
+ *         $ref: '#/components/responses/InternalServerError'
  */
 router.get('/boards/:id', authMidddleware, async (req: AuthRequest, res) => {
   try {
@@ -346,61 +232,23 @@ router.get('/boards/:id', authMidddleware, async (req: AuthRequest, res) => {
  * @swagger
  * /api/boards/{id}:
  *   delete:
- *     summary: Delete a board (only if the user is the owner)
- *     tags:
- *       - Boards
+ *     tags: [Boards]
+ *     summary: Delete a board
  *     security:
  *       - bearerAuth: []
  *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         description: ID of the board to delete
- *         schema:
- *           type: integer
+ *       - $ref: '#/components/parameters/BoardId'
  *     responses:
  *       200:
- *         description: Board deleted successfully
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 message:
- *                   type: string
- *                   example: Board deleted successfully
+ *         $ref: '#/components/responses/SuccessMessage'
  *       400:
- *         description: Invalid board ID format
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 message:
- *                   type: string
- *                   example: Invalid ID format, it must be a number
+ *         $ref: '#/components/responses/BadRequest'
  *       403:
- *         description: User is not the owner of the board
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 message:
- *                   type: string
- *                   example: You are not the owner of this board
+ *         $ref: '#/components/responses/Forbidden'
  *       404:
- *         description: Board not found
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 message:
- *                   type: string
- *                   example: Board not found
+ *         $ref: '#/components/responses/BoardNotFound'
  *       500:
- *         description: Server error while deleting the board
+ *         $ref: '#/components/responses/InternalServerError'
  */
 router.delete('/boards/:id', authMidddleware, async (req: AuthRequest, res) => {
   try {
@@ -489,74 +337,29 @@ router.delete('/boards/:id', authMidddleware, async (req: AuthRequest, res) => {
  * @swagger
  * /api/boards/{id}/invite:
  *   post:
- *     summary: Invite a user to a board (only the owner can invite)
- *     tags:
- *       - Boards
+ *     tags: [Boards]
+ *     summary: Invite a user to a board
  *     security:
  *       - bearerAuth: []
  *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         description: ID of the board to which the user will be invited
- *         schema:
- *           type: integer
+ *       - $ref: '#/components/parameters/BoardId'
  *     requestBody:
  *       required: true
  *       content:
  *         application/json:
  *           schema:
- *             type: object
- *             required:
- *               - email
- *             properties:
- *               email:
- *                 type: string
- *                 format: email
- *                 example: user@example.com
+ *             $ref: '#/components/schemas/InviteUserBody'
  *     responses:
  *       201:
- *         description: User successfully invited to the board
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 message:
- *                   type: string
- *                   example: User with email user@example.com invited to the board successfully
+ *         $ref: '#/components/responses/SuccessMessage'
  *       400:
- *         description: Invalid request or user is already a member
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 message:
- *                   type: string
- *                   example: User is already a member of the board
+ *         $ref: '#/components/responses/BadRequest'
  *       403:
- *         description: Only the owner can invite users
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 message:
- *                   type: string
- *                   example: Only the owner of the board can invite users
+ *         $ref: '#/components/responses/Forbidden'
  *       404:
- *         description: Board or user not found
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 message:
- *                   type: string
- *                   example: User with this email not found
+ *         $ref: '#/components/responses/UserNotFound'
  *       500:
- *         description: Server error while inviting user
+ *         $ref: '#/components/responses/InternalServerError'
  */
 router.post('/boards/:id/invite', authMidddleware, async (req: AuthRequest, res) => {
   try {

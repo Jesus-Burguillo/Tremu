@@ -1,19 +1,41 @@
-// 1. Import the necessary modules and libraries
 import express from "express"
 import { prisma } from "../lib/prisma"
 import bcrypt from "bcrypt"
 import jwt from "jsonwebtoken"
 
-// 2. Create the router
 const router = express.Router()
 
-// 3. Create the route
+/**
+ * @swagger
+ * /api/register:
+ *   post:
+ *     summary: Register a new user
+ *     tags:
+ *       - Auth
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/RegisterRequest'
+ *     responses:
+ *       '201':
+ *         description: User created successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/RegisterResponse'
+ *       '400':
+ *         $ref: '#/components/responses/BadRequest'
+ *       '409':
+ *         $ref: '#/components/responses/Conflict'
+ *       '500':
+ *         $ref: '#/components/responses/InternalServerError'
+ */
 router.post('/register', async (req, res) => {
   try {
-    // 1. Extract the data from the request
     const { email, password, name } = req.body
 
-    // 2. Validate the data
     if (!email || typeof email !== 'string' || email.length < 5) {
       return res.status(400).json({
         message: 'Something is wrong with the email'
@@ -32,7 +54,6 @@ router.post('/register', async (req, res) => {
       })
     }
 
-    // 3. Check if the user already exists
     const user = await prisma.user.findUnique({
       where: {
         email: email.toLowerCase()
@@ -45,16 +66,14 @@ router.post('/register', async (req, res) => {
       })
     }
 
-    // 4. Create the user
     const newUser = await prisma.user.create({
       data: {
         email: email.toLowerCase(),
         name,
-        password: bcrypt.hashSync(password, 10) // Hash the password with bcrypt
+        password: bcrypt.hashSync(password, 10)
       }
     })
 
-    // 5. Send the response
     res.status(201).json({
       message: "User created successfully",
       user: {
@@ -63,6 +82,7 @@ router.post('/register', async (req, res) => {
         name: newUser.name
       }
     })
+
   } catch (error) {
     res.status(500).json({
       message: "An error occurred during registration",
@@ -71,12 +91,37 @@ router.post('/register', async (req, res) => {
   }
 })
 
+/**
+ * @swagger
+ * /api/login:
+ *   post:
+ *     summary: Authenticate a user
+ *     tags:
+ *       - Auth
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/LoginRequest'
+ *     responses:
+ *       '200':
+ *         description: Login successful
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/LoginResponse'
+ *       '400':
+ *         $ref: '#/components/responses/BadRequest'
+ *       '401':
+ *         $ref: '#/components/responses/Unauthorized'
+ *       '500':
+ *         $ref: '#/components/responses/InternalServerError'
+ */
 router.post('/login', async (req, res) => {
   try {
-    // 1. Extract the data from the request
     const { email, password } = req.body
 
-    // 2. Validate the data
     if (!email || typeof email !== 'string' || email.length < 5) {
       return res.status(400).json({
         message: 'Something is wrong with the email'
@@ -89,7 +134,6 @@ router.post('/login', async (req, res) => {
       })
     }
 
-    // 3. Check if the user exists and verify the password
     const user = await prisma.user.findUnique({
       where: {
         email: email.toLowerCase()
@@ -102,12 +146,12 @@ router.post('/login', async (req, res) => {
       })
     }
 
-    // 4. Create a JWT token
-    const token = jwt.sign({
-      userId: user.id
-    }, process.env.JWT_SECRET as string, { expiresIn: '1d' })
+    const token = jwt.sign(
+      { userId: user.id },
+      process.env.JWT_SECRET as string,
+      { expiresIn: '1d' }
+    )
 
-    // 5. Send the response
     res.status(200).json({
       message: "Login successful",
       user: {
@@ -117,6 +161,7 @@ router.post('/login', async (req, res) => {
       },
       token
     })
+
   } catch (error) {
     res.status(500).json({
       message: "An error occurred during login",
@@ -125,5 +170,4 @@ router.post('/login', async (req, res) => {
   }
 })
 
-// 4. Export the router
 export default router

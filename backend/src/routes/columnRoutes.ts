@@ -8,6 +8,44 @@ import { prisma } from "../lib/prisma";
 const router = Router()
 
 // 3. Create the routes
+/**
+ * @swagger
+ * /api/boards/{id}/columns:
+ *   post:
+ *     summary: Create a new column in a board
+ *     tags:
+ *       - Columns
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - $ref: '#/components/parameters/BoardId'
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/CreateColumnRequest'
+ *     responses:
+ *       '201':
+ *         description: Column created successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                 data:
+ *                   $ref: '#/components/schemas/Column'
+ *       '400':
+ *         $ref: '#/components/responses/BadRequest'
+ *       '403':
+ *         $ref: '#/components/responses/Forbidden'
+ *       '404':
+ *         $ref: '#/components/responses/NotFound'
+ *       '500':
+ *         $ref: '#/components/responses/InternalServerError'
+ */
 router.post('/boards/:id/columns', authMidddleware, async (req: AuthRequest, res) => {
   try {
     // 1. Parse the id to an integer and extract the title from the request body
@@ -77,6 +115,35 @@ router.post('/boards/:id/columns', authMidddleware, async (req: AuthRequest, res
   }
 })
 
+/**
+ * @swagger
+ * /api/boards/{id}/columns:
+ *   get:
+ *     summary: Get all columns of a board
+ *     tags:
+ *       - Columns
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - $ref: '#/components/parameters/BoardId'
+ *     responses:
+ *       '200':
+ *         description: Columns retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 $ref: '#/components/schemas/Column'
+ *       '400':
+ *         $ref: '#/components/responses/BadRequest'
+ *       '403':
+ *         $ref: '#/components/responses/Forbidden'
+ *       '404':
+ *         $ref: '#/components/responses/NotFound'
+ *       '500':
+ *         $ref: '#/components/responses/InternalServerError'
+ */
 router.get('/boards/:id/columns', authMidddleware, async (req: AuthRequest, res) => {
   try {
     const idInt = parseInt(req.params.id)
@@ -145,6 +212,44 @@ router.get('/boards/:id/columns', authMidddleware, async (req: AuthRequest, res)
   }
 })
 
+/**
+ * @swagger
+ * /api/columns/{id}:
+ *   patch:
+ *     summary: Update a column
+ *     tags:
+ *       - Columns
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - $ref: '#/components/parameters/ColumnId'
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/UpdateColumnRequest'
+ *     responses:
+ *       '200':
+ *         description: Column updated successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                 data:
+ *                   $ref: '#/components/schemas/Column'
+ *       '400':
+ *         $ref: '#/components/responses/BadRequest'
+ *       '403':
+ *         $ref: '#/components/responses/Forbidden'
+ *       '404':
+ *         $ref: '#/components/responses/NotFound'
+ *       '500':
+ *         $ref: '#/components/responses/InternalServerError'
+ */
 router.patch('/columns/:id', authMidddleware, async (req: AuthRequest, res) => {
   try {
     const idInt = parseInt(req.params.id)
@@ -209,6 +314,33 @@ router.patch('/columns/:id', authMidddleware, async (req: AuthRequest, res) => {
   }
 })
 
+/**
+ * @swagger
+ * /api/columns/{id}:
+ *   delete:
+ *     summary: Delete a column
+ *     tags:
+ *       - Columns
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - $ref: '#/components/parameters/ColumnId'
+ *     responses:
+ *       '200':
+ *         description: Column deleted successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *       '400':
+ *         $ref: '#/components/responses/BadRequest'
+ *       '403':
+ *         $ref: '#/components/responses/Forbidden'
+ *       '404':
+ *         $ref: '#/components/responses/NotFound'
+ *       '500':
+ *         $ref: '#/components/responses/InternalServerError'
+ */
 router.delete('/columns/:id', authMidddleware, async (req: AuthRequest, res) => {
   try {
     const idInt = parseInt(req.params.id)
@@ -294,6 +426,39 @@ router.delete('/columns/:id', authMidddleware, async (req: AuthRequest, res) => 
   }
 })
 
+/**
+ * @swagger
+ * /api/columns/{id}/reorder:
+ *   patch:
+ *     summary: Reorder a column within a board
+ *     tags:
+ *       - Columns
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - $ref: '#/components/parameters/ColumnId'
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/ReorderColumnRequest'
+ *     responses:
+ *       '200':
+ *         description: Columns reordered successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *       '400':
+ *         $ref: '#/components/responses/BadRequest'
+ *       '403':
+ *         $ref: '#/components/responses/Forbidden'
+ *       '404':
+ *         $ref: '#/components/responses/NotFound'
+ *       '500':
+ *         $ref: '#/components/responses/InternalServerError'
+ */
 router.patch('/columns/:id/reorder', authMidddleware, async (req: AuthRequest, res) => {
   try {
     const idInt = parseInt(req.params.id)

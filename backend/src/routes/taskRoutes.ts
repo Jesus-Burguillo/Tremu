@@ -4,7 +4,39 @@ import { AuthRequest } from "../middleware/authMiddleware"
 import { prisma } from "../lib/prisma"
 
 const router = Router()
-
+/**
+ * @swagger
+ * /api/columns/{id}/tasks:
+ *   post:
+ *     summary: Create a task in a column
+ *     tags:
+ *       - Tasks
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - $ref: '#/components/parameters/ColumnId'
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/CreateTaskRequest'
+ *     responses:
+ *       '201':
+ *         description: Task created successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/TaskResponse'
+ *       '400':
+ *         $ref: '#/components/responses/BadRequest'
+ *       '403':
+ *         $ref: '#/components/responses/Forbidden'
+ *       '404':
+ *         $ref: '#/components/responses/NotFound'
+ *       '500':
+ *         $ref: '#/components/responses/InternalServerError'
+ */
 router.post('/columns/:id/tasks', authMidddleware, async (req: AuthRequest, res) => {
   try {
     const idInt = parseInt(req.params.id)
@@ -79,6 +111,39 @@ router.post('/columns/:id/tasks', authMidddleware, async (req: AuthRequest, res)
   }
 })
 
+/**
+ * @swagger
+ * /api/tasks/{id}/assign:
+ *   patch:
+ *     summary: Assign a task to a board member
+ *     tags:
+ *       - Tasks
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - $ref: '#/components/parameters/TaskId'
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/AssignTaskRequest'
+ *     responses:
+ *       '200':
+ *         description: Task assigned successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *       '400':
+ *         $ref: '#/components/responses/BadRequest'
+ *       '403':
+ *         $ref: '#/components/responses/Forbidden'
+ *       '404':
+ *         $ref: '#/components/responses/NotFound'
+ *       '500':
+ *         $ref: '#/components/responses/InternalServerError'
+ */
 router.patch('/tasks/:id/assign', authMidddleware, async (req: AuthRequest, res) => {
   try {
     const taskId = parseInt(req.params.id)
@@ -173,6 +238,33 @@ router.patch('/tasks/:id/assign', authMidddleware, async (req: AuthRequest, res)
   }
 })
 
+/**
+ * @swagger
+ * /api/columns/{id}/tasks:
+ *   get:
+ *     summary: Get all tasks from a column
+ *     tags:
+ *       - Tasks
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - $ref: '#/components/parameters/ColumnId'
+ *     responses:
+ *       '200':
+ *         description: Tasks retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/TasksResponse'
+ *       '400':
+ *         $ref: '#/components/responses/BadRequest'
+ *       '403':
+ *         $ref: '#/components/responses/Forbidden'
+ *       '404':
+ *         $ref: '#/components/responses/NotFound'
+ *       '500':
+ *         $ref: '#/components/responses/InternalServerError'
+ */
 router.get('/columns/:id/tasks', authMidddleware, async (req: AuthRequest, res) => {
   try {
     const idInt = parseInt(req.params.id)
@@ -251,6 +343,39 @@ router.get('/columns/:id/tasks', authMidddleware, async (req: AuthRequest, res) 
   }
 })
 
+/**
+ * @swagger
+ * /api/tasks/{id}/move:
+ *   patch:
+ *     summary: Move a task to another column or reorder it
+ *     tags:
+ *       - Tasks
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - $ref: '#/components/parameters/TaskId'
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/MoveTaskRequest'
+ *     responses:
+ *       '200':
+ *         description: Task moved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/TaskResponse'
+ *       '400':
+ *         $ref: '#/components/responses/BadRequest'
+ *       '403':
+ *         $ref: '#/components/responses/Forbidden'
+ *       '404':
+ *         $ref: '#/components/responses/NotFound'
+ *       '500':
+ *         $ref: '#/components/responses/InternalServerError'
+ */
 router.patch('/tasks/:id/move', authMidddleware, async (req: AuthRequest, res) => {
   try {
     const idInt = parseInt(req.params.id)
@@ -389,6 +514,33 @@ router.patch('/tasks/:id/move', authMidddleware, async (req: AuthRequest, res) =
   }
 })
 
+/**
+ * @swagger
+ * /api/tasks/{id}:
+ *   delete:
+ *     summary: Delete a task
+ *     tags:
+ *       - Tasks
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - $ref: '#/components/parameters/TaskId'
+ *     responses:
+ *       '200':
+ *         description: Task deleted successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *       '400':
+ *         $ref: '#/components/responses/BadRequest'
+ *       '403':
+ *         $ref: '#/components/responses/Forbidden'
+ *       '404':
+ *         $ref: '#/components/responses/NotFound'
+ *       '500':
+ *         $ref: '#/components/responses/InternalServerError'
+ */
 router.delete('/tasks/:id', authMidddleware, async (req: AuthRequest, res) => {
   try {
     const idInt = parseInt(req.params.id)
@@ -467,6 +619,39 @@ router.delete('/tasks/:id', authMidddleware, async (req: AuthRequest, res) => {
   }
 })
 
+/**
+ * @swagger
+ * /api/tasks/{id}:
+ *   patch:
+ *     summary: Update a task
+ *     tags:
+ *       - Tasks
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - $ref: '#/components/parameters/TaskId'
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/UpdateTaskRequest'
+ *     responses:
+ *       '200':
+ *         description: Task updated successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *       '400':
+ *         $ref: '#/components/responses/BadRequest'
+ *       '403':
+ *         $ref: '#/components/responses/Forbidden'
+ *       '404':
+ *         $ref: '#/components/responses/NotFound'
+ *       '500':
+ *         $ref: '#/components/responses/InternalServerError'
+ */
 router.patch('/tasks/:id', authMidddleware, async (req: AuthRequest, res) => {
   try {
     const idInt = parseInt(req.params.id)
