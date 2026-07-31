@@ -9,3 +9,9 @@ export type RegisterData = {
   password: string,
   confirmPassword: string
 }
+
+export type MeResponse = {
+  id: number,
+  email: string,
+  name: string
+}
